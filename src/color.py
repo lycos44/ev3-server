@@ -7,13 +7,16 @@ logger = logging.getLogger(__name__)
 class Color:
     """Color sensor to detect the color of the surface.
     """
-    def __init__(self):
-        self._cs = ColorSensor(INPUT_3); self._cs.mode = 'COL-COLOR'
+    def __init__(self, cs=None):
+        if cs:
+            self._cs = cs
+        else:
+            self._cs = ColorSensor(INPUT_3); self._cs.mode = 'COL-COLOR'
         
         self._cs.calibrate_white()
         logger.info('Color sensor initialized')
         
-    def get(self):
+    def get_color(self):
         """Gets the current color name.
 
         Returns:

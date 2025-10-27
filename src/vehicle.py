@@ -100,13 +100,13 @@ class VehicleController:
             str: description of the action performed.
         """
         return self._vehicle.turn_right()
-    def turn_center(self):
+    def turn_straight_ahead(self):
         """Makes the vehicle steering center.
 
         Returns:
             str: description of the action performed.
         """
-        return self._vehicle.turn_center()
+        return self._vehicle.turn_straight_ahead()
 
 class Vehicle:
     """Vehicle class to control the EV3 robot car with sensors and motors.
@@ -165,7 +165,7 @@ class Vehicle:
         Returns:
             str: color name.
         """
-        return self._color.get()
+        return self._color.get_color()
     
     def get_angle(self):
         """Gets the current angle from the gyro sensor.
@@ -173,7 +173,7 @@ class Vehicle:
         Returns:
             int: angle in degrees.
         """
-        return self._gyro.get() 
+        return self._gyro.get_angle() 
     
     def get_looking_dir(self, pos):
         """Gets the current direction the distance sensor is looking.
@@ -197,7 +197,7 @@ class Vehicle:
         Returns:
             float:  distance in cm.
         """
-        return self._distance.get()
+        return self._distance.get_distance()
 
     def set_speed(self, speed=20):
         """Sets the driving speed of the vehicle.
@@ -304,10 +304,10 @@ class Vehicle:
             str: description of the action performed.
         """
         return self._drive.right()
-    def turn_center(self):
+    def turn_straight_ahead(self):
         """Makes the vehicle steering straight forward.
 
         Returns:
             str: description of the action performed.
         """
-        return self._drive.center()
+        return self._drive.straight_ahead()

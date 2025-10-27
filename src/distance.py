@@ -77,8 +77,8 @@ class Distance:
 
         return 'Distance sensor calibrated'
         
-    def get(self):
-        """Gets the current distance in cm.
+    def get_distance(self):
+        """Gets the current distance to the next object in cm.
 
         Returns:
             float: distance in cm.
@@ -104,7 +104,7 @@ class Distance:
             looking = DSLook.Backward.name
         else:
             looking = DSLook.Unknown.name
-        logger.debug('Distance sensor position: {}, looking: {}'.format(pos, looking))
+        #logger.debug('Distance sensor position: {}, looking: {}'.format(pos, looking))
         return looking
     
     def get_dm_position(self):

@@ -25,9 +25,9 @@ class VehicleTest(unittest.TestCase):
         drive.get_direction.return_value = 'Forward'
         drive.get_speed.return_value = 15
         distance.get_looking.return_value = 'Forward'
-        distance.get.return_value = 10.0
-        color.get.return_value = 'White'
-        gyro.get.return_value = 8
+        distance.get_distance.return_value = 10.0
+        color.get_color.return_value = 'White'
+        gyro.get_angle.return_value = 8
         vehicle = Vehicle(drive=drive, distance=distance, color=color, gyro=gyro)
         self.assertIsInstance(vehicle, Vehicle)
         
@@ -53,23 +53,23 @@ class VehicleTest(unittest.TestCase):
 
     @patch('color.Color')
     def test_get_color(self, color):
-        color.get.return_value = 'Green'
+        color.get_color.return_value = 'Green'
         vehicle = Vehicle(color=color)
         self.assertIsInstance(vehicle, Vehicle)
         
         self.assertEqual(vehicle.get_color(), 'Green')
         
-        self.assertEqual(color.get.call_count, 1)
+        self.assertEqual(color.get_color.call_count, 1)
 
     @patch('gyro.Gyro')
     def test_get_angle(self, gyro):
-        gyro.get.return_value = 3
+        gyro.get_angle.return_value = 3
         vehicle = Vehicle(gyro=gyro)
         self.assertIsInstance(vehicle, Vehicle)
         
         self.assertEqual(vehicle.get_angle(), 3)
         
-        self.assertEqual(gyro.get.call_count, 1)
+        self.assertEqual(gyro.get_angle.call_count, 1)
 
     @patch('distance.Distance')
     def test_get_looking_dir(self, distance):
@@ -93,13 +93,13 @@ class VehicleTest(unittest.TestCase):
 
     @patch('distance.Distance')
     def test_get_distance(self, distance):
-        distance.get.return_value = 10.0
+        distance.get_distance.return_value = 10.0
         vehicle = Vehicle(distance=distance)
         self.assertIsInstance(vehicle, Vehicle)
         
         self.assertEqual(vehicle.get_distance(), 10.0)
         
-        self.assertEqual(distance.get.call_count, 1)
+        self.assertEqual(distance.get_distance.call_count, 1)
 
     @patch('drive.Drive')
     def test_set_speed(self, drive):
@@ -212,10 +212,10 @@ class VehicleTest(unittest.TestCase):
         self.assertEqual(drive.right.call_count, 1)
 
     @patch('drive.Drive')
-    def test_turn_center(self, drive):
+    def test_turn_straight_ahead(self, drive):
         vehicle = Vehicle(drive=drive)
         self.assertIsInstance(vehicle, Vehicle)
         
-        self.assertIsNotNone(vehicle.turn_center())
+        self.assertIsNotNone(vehicle.turn_straight_ahead())
         
-        self.assertEqual(drive.center.call_count, 1)
+        self.assertEqual(drive.straight_ahead.call_count, 1)

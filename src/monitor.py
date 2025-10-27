@@ -13,8 +13,12 @@ class Monitor:
     TOLERANCE = 5  # cm
     ALERT_DISTANCE = 20  # cm
     
-    def __init__(self, vehicle):
-        self._sound = Sound()
+    def __init__(self, vehicle, sound=None):
+        if sound:
+            self._sound = sound
+        else:
+            self._sound = Sound()
+            
         self._vehicle = vehicle
         self._sleep_time = 1
         logger.info('Monitor initialized')
@@ -42,7 +46,7 @@ class Monitor:
                 elif self._sleep_time != 1:
                     self._sleep_time = 1  # reset sleep time when vehicle is stopped
                 distance = status.distance
-            except VehicleStopException as e:
+            except VehicleStoppedException as e:
                 self._vehicle.stop()
                 message = 'Cannot drive any further: {}'.format(e)
                 logger.warning(message)
@@ -72,7 +76,7 @@ class Monitor:
         if distance < self.get_warning_dist(0, driving_direction):
             logger.error('Object detected too close: distance: {} warning distance {} driving direction'.format(distance, self.get_warning_dist(0, driving_direction), driving_direction))
             self.beep()
-            raise VehicleStopException('Vehicle is too close to an object, needs to stop right here!')
+            raise VehicleStoppedException('Vehicle is too close to an object, needs to stop right here!')
         elif distance < self.get_warning_dist(self.ALERT_DISTANCE, driving_direction):
             logger.warning('Object detected within alert distance: {} cm'.format(distance))
             self._sleep_time = 0.1
@@ -86,7 +90,7 @@ class Monitor:
         """Returns the warning distance threshold.
 
         Returns:
-            str: warning distance threshold.
+            int: warning distance threshold.
         """
         if driving_direction == DriveDirection.Forward.name:
             return self.VEHICLE_LENGTH_FORWARD + alert_distance + self.TOLERANCE
@@ -103,12 +107,13 @@ class Monitor:
             str: alert message.
         """
         alert = None
+        logger.debug('is_not_moving {} distance {} new_distance {}'.format(self._vehicle.is_not_moving(), distance, new_distance))
         if self._vehicle.is_not_moving() or distance == new_distance:
-            raise VehicleStopException('Vehicle is blocked in {} direction'.format(direction))
+            raise VehicleStoppedException('Vehicle is blocked in {} direction'.format(direction))
             
         return alert
     
-class VehicleStopException(Exception):
+class VehicleStoppedException(Exception):
     """Custom exception to indicate that the vehicle has stopped due to an obstacle.
     """
     def __init__(self, message):

@@ -101,7 +101,8 @@ class Drive:
         Returns:
             bool: True if both motors are not running, False otherwise.
         """
-        return (self._left_motor.state == self._left_motor.STATE_STALLED or self._right_motor.state == self._right_motor.STATE_STALLED)
+        return (self._left_motor.state == self._left_motor.STATE_STALLED or 
+                self._right_motor.state == self._right_motor.STATE_STALLED)
         
     def calibrate(self):
         """Calibrates the steering motor to find the center position.
@@ -181,14 +182,14 @@ class Drive:
         self._steering_motor.off()
         return 'Turning right'
                 
-    def center(self):
-        """Makes the vehicle steering straight forward by rotating the steering motor to the center position.
+    def straight_ahead(self):
+        """Makes the vehicle steering straight ahead by rotating the steering motor to the straight ahead position.
 
         Returns:
             str: description of the action performed.
         """
         self._steering_motor.on_for_degrees(Drive.STEERING_SPEED, degrees=self.CENTER_POSITION - self._steering_motor.position())
-        return 'Steering center'
+        return 'Steering straight ahead'
        
     def stop(self):
         """Stops the vehicle by stopping both driving motors and centering the steering motor.
@@ -197,7 +198,6 @@ class Drive:
             str: description of the action performed.
         """
         logger.debug('Stopping drive')
-        #self.center()
         self._left_motor.stop()
         self._right_motor.stop()
         self._steering_motor.stop()
