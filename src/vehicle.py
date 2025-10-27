@@ -146,6 +146,7 @@ class Vehicle:
             self.get_speed(), 
             self.get_looking_dir(self._distance.get_dm_position()), 
             self.get_distance(), 
+            self.get_position(),
             self.get_color(), 
             self.get_angle()
         )

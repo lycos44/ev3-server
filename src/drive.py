@@ -70,7 +70,8 @@ class Drive:
         Returns:
             dict: dictionary with left and right motor positions.
         """
-        return {'left': self._left_motor.position, 'right': self._right_motor.position}
+        logger.debug('Position: {} {}'.format(self._left_motor.position, self._right_motor.position))
+        return self._left_motor.position
     
     def get_speed(self):
         """Gets the current speed of the left motor.
@@ -101,6 +102,7 @@ class Drive:
         Returns:
             bool: True if both motors are not running, False otherwise.
         """
+        logger.debug('Left motor state: {}, Right motor state: {}'.format(self._left_motor.state, self._right_motor.state)) 
         return (self._left_motor.state == self._left_motor.STATE_STALLED or 
                 self._right_motor.state == self._right_motor.STATE_STALLED)
         

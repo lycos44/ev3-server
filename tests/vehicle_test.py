@@ -26,6 +26,7 @@ class VehicleTest(unittest.TestCase):
         drive.get_speed.return_value = 15
         distance.get_looking.return_value = 'Forward'
         distance.get_distance.return_value = 10.0
+        drive.get_position.return_value = 50
         color.get_color.return_value = 'White'
         gyro.get_angle.return_value = 8
         vehicle = Vehicle(drive=drive, distance=distance, color=color, gyro=gyro)
@@ -38,6 +39,7 @@ class VehicleTest(unittest.TestCase):
         self.assertEqual(status.speed, 15)
         self.assertEqual(status.looking, 'Forward')
         self.assertEqual(status.distance, 10.0)
+        self.assertEqual(status.position, 50)
         self.assertEqual(status.color, 'White')
         self.assertEqual(status.angle, 8)
         
