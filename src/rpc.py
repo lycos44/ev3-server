@@ -23,7 +23,6 @@ class RPCServer:
             print('\t',method)
 
     '''
-
         registerFunction: pass a method to register all its methods and attributes so they can be used by the client via rpcs
             Arguments:
             instance -> a class object
@@ -46,6 +45,7 @@ class RPCServer:
             # Regestring the instance's methods
             for functionName, function in inspect.getmembers(instance, predicate=inspect.ismethod):
                 if not functionName.startswith('__'):
+                    logger.debug('Registering function {}'.format(functionName))
                     self._methods.update({functionName: function})
         except:
             raise Exception('A non class object has been passed into RPCServer.registerInstance(self, instance)')

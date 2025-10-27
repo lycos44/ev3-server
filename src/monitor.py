@@ -1,0 +1,117 @@
+import logging
+from ev3dev2.sound import Sound
+from time import sleep
+from drive import DriveDirection
+
+logger = logging.getLogger(__name__)
+
+class Monitor:
+    """Monitor class to continuously check the distance sensor and alert if an object is too close.
+    """
+    VEHICLE_LENGTH_FORWARD = 5  # cm
+    VEHICLE_LENGTH_BACKWARD = 25  # cm
+    TOLERANCE = 5  # cm
+    ALERT_DISTANCE = 20  # cm
+    
+    def __init__(self, vehicle):
+        self._sound = Sound()
+        self._vehicle = vehicle
+        self._sleep_time = 1
+        logger.info('Monitor initialized')
+    
+    def __handle__(self):
+        distance = 0
+        while True:
+            try:
+                sleep(self._sleep_time)
+                status = self._vehicle.status()
+                '''
+                logger.debug('Status: {} - ({} {} {} {} {} {})'.
+                    format(
+                        status.datetime, 
+                        status.direction, 
+                        status.speed, 
+                        status.looking, 
+                        status.distance, 
+                        status.color, 
+                        status.angle))
+                '''
+                if status.direction != DriveDirection.Stop.name:
+                    self.check_distance(status.distance, status.direction, status.looking)
+                    self.check_blocked(distance, status.distance, status.direction)
+                elif self._sleep_time != 1:
+                    self._sleep_time = 1  # reset sleep time when vehicle is stopped
+                distance = status.distance
+            except VehicleStopException as e:
+                self._vehicle.stop()
+                message = 'Cannot drive any further: {}'.format(e)
+                logger.warning(message)
+                self._sound.speak(message)
+                sleep(5)
+                        
+    def beep(self):
+        """Makes a beep sound.
+
+        Returns:
+            str: 'Beep!'
+        """
+        self._sound.beep()
+        return 'Beep!'
+    
+    def check_distance(self, distance, driving_direction, looking_direction):
+        """Checks the distance sensor and returns the distance to the nearest object.
+
+        Returns:
+            str: distance to the nearest object.
+        """
+        logger.debug('Checking distance: {} cm, driving: {}, looking: {}'.format(distance, driving_direction, looking_direction))
+        if driving_direction != looking_direction:
+            logger.debug('Distance sensor not looking in driving direction')
+            return 'Distance sensor not looking in driving direction'
+        
+        if distance < self.get_warning_dist(0, driving_direction):
+            logger.error('Object detected too close: distance: {} warning distance {} driving direction'.format(distance, self.get_warning_dist(0, driving_direction), driving_direction))
+            self.beep()
+            raise VehicleStopException('Vehicle is too close to an object, needs to stop right here!')
+        elif distance < self.get_warning_dist(self.ALERT_DISTANCE, driving_direction):
+            logger.warning('Object detected within alert distance: {} cm'.format(distance))
+            self._sleep_time = 0.1
+            self._vehicle.set_speed(10)
+            logger.debug('Alert! Object detected at {} cm '.format(distance))  
+            return 'Alert! Object detected at {} cm'.format(distance)
+
+        return 'Distance to nearest object: {} cm'.format(distance)
+    
+    def get_warning_dist(self, alert_distance, driving_direction):
+        """Returns the warning distance threshold.
+
+        Returns:
+            str: warning distance threshold.
+        """
+        if driving_direction == DriveDirection.Forward.name:
+            return self.VEHICLE_LENGTH_FORWARD + alert_distance + self.TOLERANCE
+        elif driving_direction == DriveDirection.Backward.name:
+            return self.VEHICLE_LENGTH_BACKWARD + alert_distance + self.TOLERANCE
+        else:
+            # driving left or right or stopped
+            return self.VEHICLE_LENGTH_FORWARD + alert_distance + self.TOLERANCE
+    
+    def check_blocked(self, distance, new_distance, direction):
+        """Checks if the vehicle is blocked.
+
+        Returns:
+            str: alert message.
+        """
+        alert = None
+        if self._vehicle.is_not_moving() or distance == new_distance:
+            raise VehicleStopException('Vehicle is blocked in {} direction'.format(direction))
+            
+        return alert
+    
+class VehicleStopException(Exception):
+    """Custom exception to indicate that the vehicle has stopped due to an obstacle.
+    """
+    def __init__(self, message):
+        super().__init__(message)
+        self.message = message
+        

@@ -1,29 +1,24 @@
 #!/usr/bin/env python3
 import logging
-import logging.config
-import os
+from logging.handlers import TimedRotatingFileHandler
 from rpc import RPCServer
-
+from vehicle import Vehicle, VehicleController
 
 logging.basicConfig(level=logging.DEBUG,
-                    format='%(asctime)s - %(name)s - %(levelname)s - %(module)s : %(lineno)d - %(message)s',
-                    handlers=[logging.FileHandler("../logs/ev3-server.log"),
+                    format='%(asctime)s - %(module)s - %(levelname)s - %(funcName)s : %(lineno)d - %(message)s',
+                    handlers=[TimedRotatingFileHandler("../logs/ev3-server.log", when="midnight", interval=1, backupCount=7),
                               logging.StreamHandler()])
 
 # create logger
 logger = logging.getLogger('ev3-server')
-    
-def add(a, b):
-    return a+b
-
-def sub(a, b):
-    return a-b
 
 def main():
     server = RPCServer()
-
-    server.registerMethod(add)
-    server.registerMethod(sub)
+    vehicle = Vehicle()
+    vehicle.calibrate()
+    vehicle_controller = VehicleController(vehicle)
+    
+    server.registerInstance(vehicle_controller)
 
     server.run()
 

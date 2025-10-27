@@ -1,0 +1,205 @@
+import enum
+import logging
+from ev3dev2.motor import LargeMotor, MediumMotor, OUTPUT_A, OUTPUT_B, OUTPUT_C
+from time import sleep
+from ev3dev2.sensor.lego import UltrasonicSensor
+from ev3dev2.sensor import INPUT_1
+
+logger = logging.getLogger(__name__)
+
+class MediumMotorWrapper(MediumMotor):
+    """wrapper for MediumMotor, necessary for mocking
+    """
+        
+    def position(self):
+        return super().position
+
+class DriveDirection(enum.Enum):
+    """Enum for drive direction.
+    """
+    Forward = 1
+    Backward = 2
+    Left = 3
+    Right = 4
+    Stop = -1
+    
+class Drive:
+    """Drive class to control the vehicle movement and steering.
+    """
+    STEERING_SPEED = 10
+    CENTER_POSITION = 0
+    
+    def __init__(self, lm=None, rm=None, sm=None):
+        if lm and rm and sm:
+            self._left_motor = lm
+            self._right_motor = rm
+            self._steering_motor = sm
+        else:
+            self._left_motor = LargeMotor(OUTPUT_A); self._left_motor.stop_action = 'hold'
+            self._right_motor = LargeMotor(OUTPUT_B); self._right_motor.stop_action = 'hold'; self._right_motor.polarity = 'inversed'
+            self._steering_motor = MediumMotorWrapper(OUTPUT_C); self._steering_motor.stop_action = 'hold'
+
+        logger.info('Drive initialized')
+        
+    def get_direction(self):
+        """Gets the current driving direction based on motor states and steering position.
+
+        Returns:
+            DriveDirection: one of DriveDirection enum values (Forward, Backward, Left, Right, Stop).
+        """
+        if (not self._left_motor.is_running 
+            or not self._right_motor.is_running 
+            or self._left_motor.speed is None
+            or self._right_motor.speed is None):
+            direction = DriveDirection.Stop.name
+        elif self._steering_motor.position() < -5:
+            direction = DriveDirection.Left.name
+        elif self._steering_motor.position() > 5:
+            direction = DriveDirection.Right.name
+        elif (self._left_motor.is_running and self._right_motor.is_running) and self._left_motor.speed > 0:
+            direction = DriveDirection.Forward.name
+        elif (self._left_motor.is_running and self._right_motor.is_running) and self._left_motor.speed < 0:
+            direction = DriveDirection.Backward.name
+
+        #logger.debug('Direction: {}'.format(direction))
+        return direction
+    
+    def get_position(self):
+        """Gets the current position of both driving motors.
+
+        Returns:
+            dict: dictionary with left and right motor positions.
+        """
+        return {'left': self._left_motor.position, 'right': self._right_motor.position}
+    
+    def get_speed(self):
+        """Gets the current speed of the left motor.
+
+        Returns:
+            int: speed of the left motor.
+        """
+        return self._left_motor.speed
+
+    def set_speed(self, speed=20):
+        """Sets the speed of both driving motors.
+
+        Args:
+            speed (int, optional): speed. Defaults to 20.
+
+        Returns:
+            str: description of the action performed.
+        """
+        if self._left_motor.is_running and self._right_motor.is_running:
+            logger.debug('Changing speed from {} to {}'.format(self._left_motor.speed, speed))
+            self._left_motor.on(speed)
+            self._right_motor.on(speed)
+        return 'Setting speed to {}'.format(speed)
+    
+    def is_not_moving(self):
+        """Checks if both driving motors are not running.
+
+        Returns:
+            bool: True if both motors are not running, False otherwise.
+        """
+        return (self._left_motor.state == self._left_motor.STATE_STALLED or self._right_motor.state == self._right_motor.STATE_STALLED)
+        
+    def calibrate(self):
+        """Calibrates the steering motor to find the center position.
+
+        Returns:
+            str: description of the action performed.
+        """
+        logger.debug('Calibrating steering motor')
+        self.right()
+        logger.debug('Steering motor stopped at position: {}'.format(self._steering_motor.position()))
+        pos = abs(self._steering_motor.position())
+        sleep(1)
+        
+        self.left()
+        logger.debug('Steering motor stopped at position: {}'.format(self._steering_motor.position()))
+        pos = (pos+abs(self._steering_motor.position()))/2
+        logger.debug('Calculated position: {}'.format(pos))
+        sleep(1)
+
+        self._steering_motor.on_for_degrees(speed=10, degrees=pos)
+        self._steering_motor.reset(); self._steering_motor.stop_action = 'hold'
+        self._steering_motor.off()
+        logger.debug('Steering motor center position: {}'.format(self._steering_motor.position()))
+        
+        self._left_motor.reset(); self._left_motor.stop_action = 'hold'
+        self._right_motor.reset(); self._right_motor.stop_action = 'hold'; self._right_motor.polarity = 'inversed'
+        self._left_motor.off()
+        self._right_motor.off()
+        logger.debug('Left motor position: {}, Right motor position: {}'.format(self._left_motor.position, self._right_motor.position))
+        return 'Driving motors calibrated'
+        
+    def forward(self, speed=30):
+        """Makes the vehicle drive forward at the specified speed.
+
+        Args:
+            speed (int, optional): speed. Defaults to 30.
+
+        Returns:
+            str: description of the action performed.
+        """
+        self._left_motor.on(speed)
+        self._right_motor.on(speed)
+        return 'Driving forward at speed {}'.format(speed)
+        
+    def backward(self, speed=30):
+        """Makes the vehicle drive backward at the specified speed.
+
+        Args:
+            speed (int, optional): speed. Defaults to 30.
+
+        Returns:
+            str: description of the action performed.
+        """
+        self._left_motor.on(-speed)
+        self._right_motor.on(-speed)
+        return 'Driving backward at speed {}'.format(-speed)
+        
+    def left(self):
+        """Makes the vehicle turn left by rotating the steering motor.
+
+        Returns:
+            str: description of the action performed.
+        """
+        self._steering_motor.on(-Drive.STEERING_SPEED) #left
+        self._steering_motor.wait_until_not_moving()
+        self._steering_motor.off()
+        return 'Turning left'
+        
+    def right(self):
+        """Makes the vehicle turn right by rotating the steering motor.
+
+        Returns:
+            str: description of the action performed.
+        """
+        self._steering_motor.on(Drive.STEERING_SPEED) #right
+        self._steering_motor.wait_until_not_moving()
+        self._steering_motor.off()
+        return 'Turning right'
+                
+    def center(self):
+        """Makes the vehicle steering straight forward by rotating the steering motor to the center position.
+
+        Returns:
+            str: description of the action performed.
+        """
+        self._steering_motor.on_for_degrees(Drive.STEERING_SPEED, degrees=self.CENTER_POSITION - self._steering_motor.position())
+        return 'Steering center'
+       
+    def stop(self):
+        """Stops the vehicle by stopping both driving motors and centering the steering motor.
+
+        Returns:
+            str: description of the action performed.
+        """
+        logger.debug('Stopping drive')
+        #self.center()
+        self._left_motor.stop()
+        self._right_motor.stop()
+        self._steering_motor.stop()
+        logger.debug('Drive stopped')
+        return 'drive stopped'

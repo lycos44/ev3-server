@@ -5,7 +5,10 @@
             "name": "Download and Run Current File",
             "type": "ev3devBrowser",
             "request": "launch",
-            "program": "/home/robot/${workspaceFolderBasename}/${relativeFile}"
+            "program": "/home/robot/${workspaceFolderBasename}/${relativeFile}",
+            "envFile": "${workspaceFolder}/.env",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"            
         }
     ]
 }
