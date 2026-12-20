@@ -13,10 +13,10 @@ class VehicleTest(unittest.TestCase):
         self.assertIsInstance(vehicle, Vehicle)
         
         self.assertEqual(vehicle.calibrate(), 'distance calibrated; drive calibrated')
-        
+
         self.assertEqual(distance.calibrate.call_count, 1)
         self.assertEqual(drive.calibrate.call_count, 1)
-        
+    
     @patch('gyro.Gyro')
     @patch('color.Color')
     @patch('distance.Distance')

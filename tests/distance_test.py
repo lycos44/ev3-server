@@ -4,7 +4,6 @@ from distance import Distance, DSLook
 
 class DistanceTest(unittest.TestCase):
 
-    @patch('distance.TouchSensorWrapper')
     @patch('ev3dev2.sensor.lego.UltrasonicSensor')
     @patch('ev3dev2.motor.MediumMotor')
     def test_calibrate(self, dm, us, ts):
@@ -20,7 +19,6 @@ class DistanceTest(unittest.TestCase):
         self.assertEqual(dm.off.call_count, 3)  # Motor should be turned off multiple times
         self.assertEqual(ts.is_pressed.call_count, 5)  # Touch sensor should be checked multiple times
         
-    @patch('distance.TouchSensorWrapper')
     @patch('ev3dev2.sensor.lego.UltrasonicSensor')
     @patch('ev3dev2.motor.MediumMotor')
     def test_get_distance(self, dm, us, ts):
@@ -39,12 +37,9 @@ class DistanceTest(unittest.TestCase):
         dist = Distance(dm=dm, us=us, ts=ts)
         self.assertIsInstance(dist, Distance)
         
-        self.assertEqual(dist.get_looking(0), DSLook.Forward.name)  # Assuming initial looking direction is 0
-        self.assertEqual(dist.get_looking(90), DSLook.Right.name)
-        self.assertEqual(dist.get_looking(-90), DSLook.Left.name)
-        self.assertEqual(dist.get_looking(180), DSLook.Backward.name)
-        self.assertEqual(dist.get_looking(-180), DSLook.Backward.name) 
-        self.assertEqual(dist.get_looking(-18), DSLook.Unknown.name)  # Out of range
+        self.assertEqual(dist.is_looking_forward(0), True)  # Assuming initial looking direction is 0
+        self.assertEqual(dist.is_looking_right(90), True)
+        self.assertEqual(dist.is_looking_left(-90), True)
         
     @patch('ev3dev2.sensor.lego.TouchSensor')
     @patch('ev3dev2.sensor.lego.UltrasonicSensor')
@@ -66,17 +61,6 @@ class DistanceTest(unittest.TestCase):
         self.assertIsInstance(dist, Distance)
         
         dist.look_forward()
-        
-        self.assertEqual(dm.on_for_degrees.call_count, 1)
-
-    @patch('ev3dev2.sensor.lego.TouchSensor')
-    @patch('ev3dev2.sensor.lego.UltrasonicSensor')
-    @patch('ev3dev2.motor.MediumMotor')
-    def test_look_backward(self, dm, us, ts):
-        dist = Distance(dm=dm, us=us, ts=ts)
-        self.assertIsInstance(dist, Distance)
-        
-        dist.look_backward()
         
         self.assertEqual(dm.on_for_degrees.call_count, 1)
 

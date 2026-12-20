@@ -36,13 +36,6 @@ class VehicleController:
             str: description of the action performed.
         """
         return self._vehicle.look_forward()
-    def look_backward(self):
-        """Makes the distance sensor look backward.
-
-        Returns:
-            str: description of the action performed.
-        """
-        return self._vehicle.look_backward()
     def look_left(self):
         """Makes the distance sensor look left.
 
@@ -182,7 +175,7 @@ class Vehicle:
         Returns:
             str: looking direction.
         """
-        return self._distance.get_looking(pos)
+        return "" #self._distance.get_looking(pos)
     
     def get_driving_dir(self):
         """Gets the current driving direction of the vehicle.

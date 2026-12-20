@@ -70,7 +70,7 @@ class Drive:
         Returns:
             dict: dictionary with left and right motor positions.
         """
-        logger.debug('Position: {} {}'.format(self._left_motor.position, self._right_motor.position))
+        #logger.debug('Position: {} {}'.format(self._left_motor.position, self._right_motor.position))
         return self._left_motor.position
     
     def get_speed(self):
