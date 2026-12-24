@@ -7,11 +7,16 @@ from time import sleep
 
 logger = logging.getLogger(__name__)
 
-class Distance:
-    FORWARD = 0
+class LookDirection(enum.Enum):
+    """Enum for look direction.
+    """
     LEFT = -1
+    AHEAD = 0
     RIGHT = 1
-    SPEED = 10
+
+class Distance:
+    LOOKING_SPEED = 10
+    POSITION_TOLERANCE = 5
         
     """Distance sensor with a motor to rotate it to look in different directions.
     """
@@ -26,7 +31,7 @@ class Distance:
         self._dm_max = 0
         logger.info('Distance sensor initialized')
         
-    def calibrate(self):
+    def calibrate(self, speed=LOOKING_SPEED):
         """Calibrates the distance sensor position.
 
         Returns:
@@ -35,7 +40,7 @@ class Distance:
         logger.debug('Calibrating distance sensor')
         self._dm.reset()
         pos = 0
-        self._dm.on(speed=self.SPEED*self.RIGHT)   # right direction
+        self._dm.on(speed=speed*LookDirection.RIGHT.value)   # right direction
         self._dm.wait_until_not_moving()
         self._dm.off()
         sleep(1)
@@ -43,7 +48,7 @@ class Distance:
         logger.debug('distance motor stopped. Position: {}'.format(self.get_dm_position()))
         pos = abs(self.get_dm_position())
         
-        self._dm.on(speed=self.SPEED*self.LEFT)  # left direction
+        self._dm.on(speed=speed*LookDirection.LEFT.value)  # left direction
         self._dm.wait_until_not_moving()
         self._dm.off()
         sleep(1)
@@ -51,7 +56,7 @@ class Distance:
         logger.debug('distance motor stopped. Position: {}'.format(self.get_dm_position()))
         self._dm_max = (pos+abs(self.get_dm_position()))/2+2
         logger.debug('Calculated position: {}'.format(self._dm_max))
-        self._dm.on_for_degrees(speed=self.SPEED, degrees=self._dm_max) # center position
+        self._dm.on_for_degrees(speed=speed, degrees=self._dm_max) # center position
         self._dm.reset()
         self._dm.off()
         logger.debug('Position: {}, Distance: {} cm'.format(self.get_dm_position(), self._us.value()/10))
@@ -68,13 +73,28 @@ class Distance:
         #logger.debug('Distance: {} cm'.format(distance))
         return distance
     
-    def is_looking_forward(self, pos):
-        """Checks if the distance sensor is looking forward.
+    def get_looking(self, pos):
+        """Gets the current direction the distance sensor is looking.
 
         Returns:
-            bool: True if the sensor is looking forward, False otherwise.
+            str: looking direction.
         """
-        if -10 <= pos <= 10:
+        if self.is_looking_ahead(pos):
+            return LookDirection.AHEAD.name
+        elif self.is_looking_left(pos):
+            return LookDirection.LEFT.name
+        elif self.is_looking_right(pos):
+            return LookDirection.RIGHT.name
+        else:
+            return 'Unknown'
+        
+    def is_looking_ahead(self, pos):
+        """Checks if the distance sensor is looking ahead.
+
+        Returns:
+            bool: True if the sensor is looking ahead, False otherwise.
+        """
+        if -5 <= pos <= 5:
             return True
         return False
     
@@ -84,7 +104,7 @@ class Distance:
         Returns:
             bool: True if the sensor is looking left, False otherwise.
         """
-        if pos <= -10:
+        if pos <= -5:
             return True
         return False
     
@@ -94,7 +114,7 @@ class Distance:
         Returns:
             bool: True if the sensor is looking right, False otherwise.
         """
-        if pos >= 10:
+        if pos >= 5:
             return True
         return False
     
@@ -106,14 +126,14 @@ class Distance:
         """
         return self._dm.position
         
-    def look_forward(self):
-        """Makes the distance sensor look forward.
+    def look_ahead(self):
+        """Makes the distance sensor look ahead.
 
         Returns:
             str: description of the action performed.
         """
-        self._rotate(target=self.FORWARD)
-        return 'Distance sensor rotated to forward position'
+        self._rotate(target=LookDirection.AHEAD.value)
+        return 'Distance sensor rotated to ahead position'
         
     def look_left(self):
         """Makes the distance sensor look left.
@@ -121,7 +141,7 @@ class Distance:
         Returns:
             str: description of the action performed.
         """
-        self._rotate(target=self.LEFT)
+        self._rotate(target=LookDirection.LEFT.value)
         return 'Distance sensor rotated to left position'
         
     def look_right(self):
@@ -130,16 +150,16 @@ class Distance:
         Returns:
             str: description of the action performed.
         """
-        self._rotate(target=self.RIGHT)
+        self._rotate(target=LookDirection.RIGHT.value)
         return 'Distance sensor rotated to right position'
         
-    def _rotate(self, target):
+    def _rotate(self, target, speed=LOOKING_SPEED):
         pos = self.get_dm_position()
         logger.debug('Start rotation at position: {}, target: {}'.format(pos, target)) 
-        if(target == self.FORWARD):
-            self._dm.on_for_degrees(speed=self.SPEED, degrees=-pos)
+        if(target == LookDirection.AHEAD.value):
+            self._dm.on_for_degrees(speed=speed, degrees=-pos)
         else:
-            self._dm.on(speed=self.SPEED*target)
+            self._dm.on(speed=speed*target)
             self._dm.wait_until_not_moving()
             self._dm.off()
 

@@ -40,7 +40,7 @@ class Monitor:
                         status.color, 
                         status.angle))
                 '''
-                if status.direction != DriveDirection.Stop.name:
+                if status.direction != DriveDirection.STOPPED.name:
                     self.check_distance(status.distance, status.direction, status.looking)
                     self.check_blocked(distance, status.distance, status.direction)
                 elif self._sleep_time != 1:
@@ -92,9 +92,9 @@ class Monitor:
         Returns:
             int: warning distance threshold.
         """
-        if driving_direction == DriveDirection.Forward.name:
+        if driving_direction == DriveDirection.FORWARD.name:
             return self.VEHICLE_LENGTH_FORWARD + alert_distance + self.TOLERANCE
-        elif driving_direction == DriveDirection.Backward.name:
+        elif driving_direction == DriveDirection.BACKWARD.name:
             return self.VEHICLE_LENGTH_BACKWARD + alert_distance + self.TOLERANCE
         else:
             # driving left or right or stopped

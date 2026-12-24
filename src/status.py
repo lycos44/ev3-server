@@ -3,9 +3,10 @@ import datetime
 class Status:
     """Status class to represent the current status of the vehicle.
     """
-    def __init__(self, direction, speed, looking, distance, position, color, angle):
+    def __init__(self, direction, turning, speed, looking, distance, position, color, angle):
         self.datetime = datetime.datetime.now().isoformat()
         self.direction = direction
+        self.turning = turning
         self.speed = speed
         self.looking = looking
         self.distance = distance
@@ -17,6 +18,7 @@ class Status:
                     format(
                         self.datetime, 
                         self.direction, 
+                        self.turning,
                         self.speed, 
                         self.looking, 
                         self.distance, 

@@ -37,7 +37,7 @@ class DistanceTest(unittest.TestCase):
         dist = Distance(dm=dm, us=us, ts=ts)
         self.assertIsInstance(dist, Distance)
         
-        self.assertEqual(dist.is_looking_forward(0), True)  # Assuming initial looking direction is 0
+        self.assertEqual(dist.is_looking_ahead(0), True)  # Assuming initial looking direction is 0
         self.assertEqual(dist.is_looking_right(90), True)
         self.assertEqual(dist.is_looking_left(-90), True)
         
@@ -56,11 +56,11 @@ class DistanceTest(unittest.TestCase):
     @patch('ev3dev2.sensor.lego.TouchSensor')
     @patch('ev3dev2.sensor.lego.UltrasonicSensor')
     @patch('ev3dev2.motor.MediumMotor')
-    def test_look_forward(self, dm, us, ts):
+    def test_look_ahead(self, dm, us, ts):
         dist = Distance(dm=dm, us=us, ts=ts)
         self.assertIsInstance(dist, Distance)
         
-        dist.look_forward()
+        dist.look_ahead()
         
         self.assertEqual(dm.on_for_degrees.call_count, 1)
 

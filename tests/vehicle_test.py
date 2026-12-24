@@ -1,5 +1,7 @@
 import unittest
 from unittest.mock import patch
+from distance import LookDirection
+from drive import DriveDirection
 from vehicle import Vehicle
 
 class VehicleTest(unittest.TestCase):
@@ -22,9 +24,9 @@ class VehicleTest(unittest.TestCase):
     @patch('distance.Distance')
     @patch('drive.Drive')
     def test_status(self, drive, distance, color, gyro):
-        drive.get_direction.return_value = 'Forward'
+        drive.get_drive_dir.return_value = DriveDirection.FORWARD.name
         drive.get_speed.return_value = 15
-        distance.get_looking.return_value = 'Forward'
+        distance.get_looking.return_value = LookDirection.AHEAD.name
         distance.get_distance.return_value = 10.0
         drive.get_position.return_value = 50
         color.get_color.return_value = 'White'
@@ -35,9 +37,9 @@ class VehicleTest(unittest.TestCase):
         status = vehicle.status()
         
         self.assertIsNotNone(status)
-        self.assertEqual(status.direction, 'Forward')
+        self.assertEqual(status.direction, DriveDirection.FORWARD.name)
         self.assertEqual(status.speed, 15)
-        self.assertEqual(status.looking, 'Forward')
+        self.assertEqual(status.looking, LookDirection.AHEAD.name)
         self.assertEqual(status.distance, 10.0)
         self.assertEqual(status.position, 50)
         self.assertEqual(status.color, 'White')
@@ -75,23 +77,22 @@ class VehicleTest(unittest.TestCase):
 
     @patch('distance.Distance')
     def test_get_looking_dir(self, distance):
-        distance.get_looking.return_value = 'Forward'
+        distance.get_looking.return_value = LookDirection.AHEAD.name
         vehicle = Vehicle(distance=distance)
         self.assertIsInstance(vehicle, Vehicle)
-        
-        self.assertEqual(vehicle.get_looking_dir(0), 'Forward')
+        self.assertEqual(vehicle.get_looking_dir(0), LookDirection.AHEAD.name)
         
         self.assertEqual(distance.get_looking.call_count, 1)
 
     @patch('drive.Drive')
     def test_get_driving_dir(self, drive):
-        drive.get_direction.return_value = 'Forward'
+        drive.get_drive_dir.return_value = DriveDirection.FORWARD.name
         vehicle = Vehicle(drive=drive)
         self.assertIsInstance(vehicle, Vehicle)
         
-        self.assertEqual(vehicle.get_driving_dir(), 'Forward')
+        self.assertEqual(vehicle.get_driving_dir(), DriveDirection.FORWARD.name)
         
-        self.assertEqual(drive.get_direction.call_count, 1)
+        self.assertEqual(drive.get_drive_dir.call_count, 1)
 
     @patch('distance.Distance')
     def test_get_distance(self, distance):
@@ -133,22 +134,13 @@ class VehicleTest(unittest.TestCase):
         self.assertEqual(drive.is_not_moving.call_count, 1)
         
     @patch('distance.Distance')
-    def test_look_forward(self, distance):
+    def test_look_ahead(self, distance):
         vehicle = Vehicle(distance=distance)
         self.assertIsInstance(vehicle, Vehicle)
         
-        self.assertIsNotNone(vehicle.look_forward())
+        self.assertIsNotNone(vehicle.look_ahead())
         
-        self.assertEqual(distance.look_forward.call_count, 1)
-
-    @patch('distance.Distance')
-    def test_look_backward(self, distance):
-        vehicle = Vehicle(distance=distance)
-        self.assertIsInstance(vehicle, Vehicle)
-        
-        self.assertIsNotNone(vehicle.look_backward())
-        
-        self.assertEqual(distance.look_backward.call_count, 1)
+        self.assertEqual(distance.look_ahead.call_count, 1)
 
     @patch('distance.Distance')
     def test_look_left(self, distance):
@@ -214,10 +206,10 @@ class VehicleTest(unittest.TestCase):
         self.assertEqual(drive.right.call_count, 1)
 
     @patch('drive.Drive')
-    def test_turn_straight_ahead(self, drive):
+    def test_turn_ahead(self, drive):
         vehicle = Vehicle(drive=drive)
         self.assertIsInstance(vehicle, Vehicle)
         
-        self.assertIsNotNone(vehicle.turn_straight_ahead())
+        self.assertIsNotNone(vehicle.turn_ahead())
         
-        self.assertEqual(drive.straight_ahead.call_count, 1)
+        self.assertEqual(drive.ahead.call_count, 1)

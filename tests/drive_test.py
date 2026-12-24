@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+from drive import DriveDirection, TurnDirection
 from vehicle import Drive
 
 class DriveTest(unittest.TestCase):
@@ -7,19 +8,35 @@ class DriveTest(unittest.TestCase):
     @patch('ev3dev2.motor.MediumMotor')
     @patch('ev3dev2.motor.LargeMotor')
     @patch('ev3dev2.motor.LargeMotor')
-    def test_get_direction(self, lm, rm, sm):
+    def test_get_drive_dir(self, lm, rm, sm):
         drive = Drive(lm=lm, rm=rm, sm=sm)
         self.assertIsInstance(drive, Drive)
-        sm.position.side_effect = [0, 0, -90, 90, 90, 0, 0, 180, 180]  # Simulate motor position changes
         lm.is_running = True
         rm.is_running = True
-        lm.speed = 10
 
-        self.assertEqual(drive.get_direction(), 'Forward')
-        self.assertEqual(drive.get_direction(), 'Left')
-        self.assertEqual(drive.get_direction(), 'Right')
+        lm.speed = 10
+        rm.speed = 10
+        self.assertEqual(drive.get_drive_dir(), DriveDirection.FORWARD.name)
+
         lm.speed = -10
-        self.assertEqual(drive.get_direction(), 'Backward')
+        rm.speed = -10
+        self.assertEqual(drive.get_drive_dir(), DriveDirection.BACKWARD.name)
+
+        lm.speed = 0
+        rm.speed = 0
+        self.assertEqual(drive.get_drive_dir(), DriveDirection.STOPPED.name)
+
+    @patch('ev3dev2.motor.MediumMotor')
+    @patch('ev3dev2.motor.LargeMotor')
+    @patch('ev3dev2.motor.LargeMotor')
+    def test_get_turn_dir(self, lm, rm, sm):
+        drive = Drive(lm=lm, rm=rm, sm=sm)
+        self.assertIsInstance(drive, Drive)
+        sm.position.side_effect = [-90, 90, 90, 0, 0]  # Simulate motor position changes
+
+        self.assertEqual(drive.get_turn_dir(), TurnDirection.LEFT.name)
+        self.assertEqual(drive.get_turn_dir(), TurnDirection.RIGHT.name)
+        self.assertEqual(drive.get_turn_dir(), TurnDirection.AHEAD.name)
 
     @patch('ev3dev2.motor.MediumMotor')
     @patch('ev3dev2.motor.LargeMotor')
@@ -151,11 +168,11 @@ class DriveTest(unittest.TestCase):
     @patch('ev3dev2.motor.MediumMotor')
     @patch('ev3dev2.motor.LargeMotor')
     @patch('ev3dev2.motor.LargeMotor')
-    def test_straight_ahead(self, lm, rm, sm):
+    def test_ahead(self, lm, rm, sm):
         drive = Drive(lm=lm, rm=rm, sm=sm)
         self.assertIsInstance(drive, Drive)
 
-        drive.straight_ahead()
+        drive.ahead()
 
         self.assertEqual(sm.on_for_degrees.call_count, 1) 
 

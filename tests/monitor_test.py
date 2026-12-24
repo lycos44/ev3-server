@@ -1,5 +1,6 @@
 import unittest
 from unittest.mock import patch
+from drive import DriveDirection
 import monitor
 #from monitor import Monitor
 
@@ -19,7 +20,7 @@ class MonitorTest(unittest.TestCase):
     def test_check_distance(self, vehicle, sound):
         mon = monitor.Monitor(vehicle=vehicle, sound=sound)
         
-        alert = mon.check_distance(20, 'Forward', 'Forward')
+        alert = mon.check_distance(20, DriveDirection.FORWARD.name, DriveDirection.FORWARD.name)
         
         self.assertEqual(alert, 'Alert! Object detected at {} cm'.format(20))
                 
@@ -38,4 +39,4 @@ class MonitorTest(unittest.TestCase):
         vehicle.is_not_moving.return_value = False
         mon = monitor.Monitor(vehicle=vehicle, sound=sound)
         
-        self.assertRaises(monitor.VehicleStoppedException, mon.check_blocked, 50, 50, 'Forward')
+        self.assertRaises(monitor.VehicleStoppedException, mon.check_blocked, 50, 50, DriveDirection.FORWARD.name)

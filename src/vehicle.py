@@ -29,13 +29,14 @@ class VehicleController:
         status = self._vehicle.status()
         return json.dumps(status.__dict__)   
 
-    def look_forward(self):
-        """Makes the distance sensor look forward.
+    def look_ahead(self):
+        """Makes the distance sensor look ahead.
         
         Returns:
             str: description of the action performed.
         """
-        return self._vehicle.look_forward()
+        return self._vehicle.look_ahead()
+    
     def look_left(self):
         """Makes the distance sensor look left.
 
@@ -43,6 +44,7 @@ class VehicleController:
             str: description of the action performed.
         """
         return self._vehicle.look_left()
+    
     def look_right(self):
         """Makes the distance sensor look right.
 
@@ -61,6 +63,7 @@ class VehicleController:
             str: description of the action performed.
         """
         return self._vehicle.drive_forward(speed)
+    
     def drive_backward(self, speed=30):
         """Makes the vehicle drive backward at the specified speed.
 
@@ -71,6 +74,7 @@ class VehicleController:
             str: description of the action performed.
         """
         return self._vehicle.drive_backward(speed)
+    
     def stop(self):
         """Stops the vehicle.
 
@@ -86,6 +90,7 @@ class VehicleController:
             str: description of the action performed.
         """
         return self._vehicle.turn_left()
+    
     def turn_right(self):
         """Makes the vehicle turn right.
 
@@ -93,13 +98,14 @@ class VehicleController:
             str: description of the action performed.
         """
         return self._vehicle.turn_right()
-    def turn_straight_ahead(self):
-        """Makes the vehicle steering center.
+
+    def turn_ahead(self):
+        """Centers the vehicle steering.
 
         Returns:
             str: description of the action performed.
         """
-        return self._vehicle.turn_straight_ahead()
+        return self._vehicle.turn_ahead()
 
 class Vehicle:
     """Vehicle class to control the EV3 robot car with sensors and motors.
@@ -136,6 +142,7 @@ class Vehicle:
         """
         status = Status(
             self.get_driving_dir(), 
+            self.get_turning_dir(),
             self.get_speed(), 
             self.get_looking_dir(self._distance.get_dm_position()), 
             self.get_distance(), 
@@ -175,7 +182,7 @@ class Vehicle:
         Returns:
             str: looking direction.
         """
-        return "" #self._distance.get_looking(pos)
+        return self._distance.get_looking(pos)
     
     def get_driving_dir(self):
         """Gets the current driving direction of the vehicle.
@@ -183,7 +190,15 @@ class Vehicle:
         Returns:
             str: driving direction.
         """
-        return self._drive.get_direction()
+        return self._drive.get_drive_dir()
+    
+    def get_turning_dir(self):
+        """Gets the current turning direction of the vehicle.
+
+        Returns:
+            str: turning direction.
+        """
+        return self._drive.get_turn_dir()
     
     def get_distance(self):
         """Gets the current distance from the distance sensor.
@@ -220,21 +235,13 @@ class Vehicle:
         """
         return self._drive.is_not_moving()
 
-    def look_forward(self):
-        """Makes the distance sensor look forward.
+    def look_ahead(self):
+        """Makes the distance sensor look ahead.
 
         Returns:
             str: description of the action performed.
         """
-        return self._distance.look_forward()
-
-    def look_backward(self):
-        """Makes the distance sensor look backward.
-
-        Returns:
-            str: description of the action performed.
-        """
-        return self._distance.look_backward()
+        return self._distance.look_ahead()
 
     def look_left(self):
         """Makes the distance sensor look left.
@@ -298,10 +305,11 @@ class Vehicle:
             str: description of the action performed.
         """
         return self._drive.right()
-    def turn_straight_ahead(self):
-        """Makes the vehicle steering straight forward.
+
+    def turn_ahead(self):
+        """Centers the vehicle steering.
 
         Returns:
             str: description of the action performed.
         """
-        return self._drive.straight_ahead()
+        return self._drive.ahead()

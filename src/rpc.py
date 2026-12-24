@@ -68,7 +68,7 @@ class RPCServer:
             try:
                 response = self._methods[functionName](*args, **kwargs)
             except Exception as e:
-                # Send back exeption if function called by client is not registred 
+                # Send back exception if function called by client is not registered 
                 client.sendall(json.dumps(str(e)).encode())
             else:
                 client.sendall(json.dumps(response).encode())
