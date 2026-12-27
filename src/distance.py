@@ -57,8 +57,8 @@ class Distance:
         self._dm_max = (pos+abs(self.get_dm_position()))/2+2
         logger.debug('Calculated position: {}'.format(self._dm_max))
         self._dm.on_for_degrees(speed=speed, degrees=self._dm_max) # center position
-        self._dm.reset()
         self._dm.off()
+        self._dm.reset()
         logger.debug('Position: {}, Distance: {} cm'.format(self.get_dm_position(), self._us.value()/10))
 
         return 'Distance sensor calibrated'
@@ -161,7 +161,8 @@ class Distance:
         else:
             self._dm.on(speed=speed*target)
             self._dm.wait_until_not_moving()
-            self._dm.off()
+        
+        self._dm.off()
 
         logger.debug('Rotated to position: {}, target: {}'.format(self.get_dm_position(), target))    
         

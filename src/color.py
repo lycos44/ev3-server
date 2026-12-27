@@ -11,8 +11,14 @@ class Color:
         if cs:
             self._cs = cs
         else:
-            self._cs = ColorSensor(INPUT_3); self._cs.mode = 'COL-COLOR'
+            try:
+                self._cs = ColorSensor(INPUT_3)
+            except Exception as e:
+                logger.error('Error occurred while initializing color sensor: {}'.format(e))
+                self._cs = None
+                return
         
+        self._cs.mode = 'COL-COLOR'
         self._cs.calibrate_white()
         logger.info('Color sensor initialized')
         
@@ -22,6 +28,8 @@ class Color:
         Returns:
             str: color name.
         """
+        if not self._cs:
+            #logger.error('Color sensor not initialized')
+            return 'unknown'
         color = self._cs.color_name
-        #logger.debug('Color: {}'.format(self._cs.color_name))
         return color

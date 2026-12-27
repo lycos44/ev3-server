@@ -185,8 +185,8 @@ class DriveTest(unittest.TestCase):
 
         drive.stop()
 
-        self.assertEqual(sm.stop.call_count, 1)  # steering motor should be turned off for stopping
-        self.assertEqual(lm.stop.call_count, 1)  # left motor should be turned off for stopping
-        self.assertEqual(rm.stop.call_count, 1)  # right motor should be turned off for stopping
+        self.assertEqual(sm.off.call_count, 1)  # steering motor should be turned off for stopping
+        self.assertEqual(lm.off.call_count, 1)  # left motor should be turned off for stopping
+        self.assertEqual(rm.off.call_count, 1)  # right motor should be turned off for stopping
                 
         

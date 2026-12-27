@@ -10,7 +10,6 @@ logger = logging.getLogger(__name__)
 class MediumMotorWrapper(MediumMotor):
     """wrapper for MediumMotor, necessary for mocking
     """
-        
     def position(self):
         return super().position
 
@@ -34,7 +33,9 @@ class Drive:
     STEERING_SPEED = 10
     DRIVING_SPEED = 30
     CENTER_POSITION = 0
-    POSITION_TOLERANCE = 5
+    STEERING_TOLERANCE = 5
+    
+    steering_adjust = 5  # degrees to the left of the calculated center position to compensate for the steering mechanism not being perfectly centered
     
     def __init__(self, lm=None, rm=None, sm=None):
         if lm and rm and sm:
@@ -54,6 +55,7 @@ class Drive:
         Returns:
             DriveDirection: one of DriveDirection enum values (FORWARD, BACKWARD, STOPPED).
         """
+        #logger.debug('Direction: {} {} {} {}'.format(self._left_motor.is_running, self._right_motor.is_running, self._left_motor.speed, self._right_motor.speed))
         if (not self._left_motor.is_running 
             or not self._right_motor.is_running 
             or self._left_motor.speed == 0
@@ -79,9 +81,9 @@ class Drive:
         Returns:
             TurnDirection: one of TurnDirection enum values (AHEAD, LEFT, RIGHT).
         """
-        if self._steering_motor.position() < -self.POSITION_TOLERANCE:
+        if self._steering_motor.position() < -self.STEERING_TOLERANCE:
             return TurnDirection.LEFT.name
-        elif self._steering_motor.position() > self.POSITION_TOLERANCE:
+        elif self._steering_motor.position() > self.STEERING_TOLERANCE:
             return TurnDirection.RIGHT.name
         else:
             return TurnDirection.AHEAD.name
@@ -146,15 +148,15 @@ class Drive:
         logger.debug('Calculated position: {}'.format(pos))
         sleep(1)
 
-        self._steering_motor.on_for_degrees(speed=speed, degrees=pos)
-        self._steering_motor.reset(); self._steering_motor.stop_action = 'hold'
+        self._steering_motor.on_for_degrees(speed=speed, degrees=pos-self.steering_adjust) # center position is self.steering_adjust degrees to the left of the calculated position
         self._steering_motor.off()
+        self._steering_motor.reset(); self._steering_motor.stop_action = 'hold'
         logger.debug('Steering motor center position: {}'.format(self._steering_motor.position()))
         
-        self._left_motor.reset(); self._left_motor.stop_action = 'hold'
-        self._right_motor.reset(); self._right_motor.stop_action = 'hold'; self._right_motor.polarity = 'inversed'
         self._left_motor.off()
         self._right_motor.off()
+        self._left_motor.reset(); self._left_motor.stop_action = 'hold'
+        self._right_motor.reset(); self._right_motor.stop_action = 'hold'; self._right_motor.polarity = 'inversed'
         logger.debug('Left motor position: {}, Right motor position: {}'.format(self._left_motor.position, self._right_motor.position))
         return 'Driving motors calibrated'
         
@@ -218,7 +220,8 @@ class Drive:
         Returns:
             str: description of the action performed.
         """
-        self._steering_motor.on_for_degrees(speed, degrees=self.CENTER_POSITION - self._steering_motor.position())
+        self._steering_motor.on_for_degrees(speed, degrees=(self.CENTER_POSITION-self.steering_adjust) - self._steering_motor.position())
+        self._steering_motor.off()
         return 'Steering straight ahead'
        
     def stop(self):
@@ -228,8 +231,8 @@ class Drive:
             str: description of the action performed.
         """
         logger.debug('Stopping drive')
-        self._left_motor.stop()
-        self._right_motor.stop()
-        self._steering_motor.stop()
+        self._left_motor.off()
+        self._right_motor.off()
+        self._steering_motor.off()
         logger.debug('Drive stopped')
         return 'drive stopped'

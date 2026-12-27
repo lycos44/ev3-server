@@ -1,10 +1,8 @@
-from ev3dev2.motor import LargeMotor, MediumMotor
-from ev3dev2.sensor import INPUT_1, INPUT_2, INPUT_3, INPUT_4
-from ev3dev2.sensor.lego import UltrasonicSensor, GyroSensor, TouchSensor, ColorSensor
-from ev3dev2.motor import OUTPUT_A, OUTPUT_B, OUTPUT_C, OUTPUT_D
+from os import name
+
 import logging
 import json
-from threading import Thread
+import threading
 from distance import Distance
 from monitor import Monitor
 from drive import Drive
@@ -121,8 +119,24 @@ class Vehicle:
             self._distance = Distance()
             self._color = Color()
             self._gyro = Gyro()
-            Thread(target=Monitor(self).__handle__, args=[]).start()
+            self._monitoring_thread = threading.Thread(target=Monitor(self).__handle__, args=[], name="MonitorThread")
+            self._monitoring_thread.start()
+            if self._monitoring_thread:
+                logger.info('Vehicle monitoring thread started')
         logger.info('Vehicle initialized')
+        
+    def close(self):
+        """Closes the vehicle by stopping the monitoring thread and shutting down the motors.
+
+        Returns:
+            str: description of the action performed.
+        """
+        self._monitoring_thread.do_run = False
+        if self._monitoring_thread:
+            self._monitoring_thread.join(timeout=1)
+            logger.info('Vehicle monitoring thread stopped')
+        self._drive.stop()
+        logger.info('Vehicle closed')
         
     def calibrate(self):
         """Calibrates the distance sensor and steering motor.
@@ -166,7 +180,9 @@ class Vehicle:
         Returns:
             str: color name.
         """
-        return self._color.get_color()
+        if self._color:
+            return self._color.get_color()
+        return 'unknown'
     
     def get_angle(self):
         """Gets the current angle from the gyro sensor.

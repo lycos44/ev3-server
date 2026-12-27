@@ -21,6 +21,8 @@ def main():
     server.registerInstance(vehicle_controller)
 
     server.run()
+    logger.info('Server is shutting down...')
+    vehicle.close()
 
 if __name__ == '__main__':
     main()  

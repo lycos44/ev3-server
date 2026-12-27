@@ -2,7 +2,7 @@ import json
 import socket
 import inspect
 import logging
-from threading import Thread
+import threading
 
 SIZE = 1024
 
@@ -35,7 +35,7 @@ class RPCServer:
             raise Exception('A non method object has been passed into RPCServer.registerMethod(self, function)')
 
     '''
-        registerInstance: pass a instance of a class to register all its methods and attributes so they can be used by the client via rpcs
+        registerInstance: pass an instance of a class to register all its methods and attributes so they can be used by the client via rpcs
             Arguments:
             instance -> a class object
     '''
@@ -87,16 +87,29 @@ class RPCServer:
 
             logger.info('Server is running on {}:{}'.format(self.host, self.port))
             logger.info('Waiting for connections...')
+            threads = []
+            threadNo = 0
             
             while True:
                 try:
                     client, address = sock.accept()
                     logger.info('Connection from {}:{}'.format(address[0], address[1]))
                     
-                    Thread(target=self.__handle__, args=[client, address]).start()
+                    threadNo += 1
+                    logger.info('Starting thread {} for client {}:{}'.format(threadNo, address[0], address[1]))
+                    thread = threading.Thread(target=self.__handle__, args=[client, address], name='Thread-{}'.format(threadNo))
+                    thread.start()
+                    threads.append(thread)
 
                 except KeyboardInterrupt:
                     logger.info('Server is shutting down...')
                     sock.close()
-                    logger.info('Server on {}:{} is closed.'.format(self.host, self.port))
+                    logger.info('Socket on {}:{} is closed.'.format(self.host, self.port))
                     break
+
+            # Wait for all threads to finish
+            for thread in threads:
+                logger.info('Waiting for thread {} to finish...'.format(thread.name))
+                thread.join()
+        
+        logger.info('Socket closed, server is shutting down...')

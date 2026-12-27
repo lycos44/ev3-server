@@ -1,4 +1,5 @@
 import logging
+import threading
 from ev3dev2.sound import Sound
 from time import sleep
 from drive import DriveDirection
@@ -25,23 +26,25 @@ class Monitor:
     
     def __handle__(self):
         distance = 0
-        while True:
+        ct = threading.current_thread()
+        while getattr(ct, "do_run", True):
+            status = self._vehicle.status()
+            logger.debug('Status: ({}, {}, {}, {}, {}, {}, {}, {})'.
+                format(
+                    status.datetime, 
+                    status.direction, 
+                    status.turning,
+                    status.speed, 
+                    status.looking, 
+                    status.distance, 
+                    status.color, 
+                    status.angle))
+
             try:
                 sleep(self._sleep_time)
-                status = self._vehicle.status()
-                '''
-                logger.debug('Status: {} - ({} {} {} {} {} {})'.
-                    format(
-                        status.datetime, 
-                        status.direction, 
-                        status.speed, 
-                        status.looking, 
-                        status.distance, 
-                        status.color, 
-                        status.angle))
-                '''
                 if status.direction != DriveDirection.STOPPED.name:
-                    self.check_distance(status.distance, status.direction, status.looking)
+                    self.check_distance(status.distance, status.direction, status.turning, status.looking)
+                    self.check_color(status.color)
                     self.check_blocked(distance, status.distance, status.direction)
                 elif self._sleep_time != 1:
                     self._sleep_time = 1  # reset sleep time when vehicle is stopped
@@ -50,7 +53,7 @@ class Monitor:
                 self._vehicle.stop()
                 message = 'Cannot drive any further: {}'.format(e)
                 logger.warning(message)
-                self._sound.speak(message)
+                #self._sound.speak(message)
                 sleep(5)
                         
     def beep(self):
@@ -62,22 +65,19 @@ class Monitor:
         self._sound.beep()
         return 'Beep!'
     
-    def check_distance(self, distance, driving_direction, looking_direction):
+    def check_distance(self, distance, driving_direction, turning_direction, looking_direction):
         """Checks the distance sensor and returns the distance to the nearest object.
 
         Returns:
             str: distance to the nearest object.
         """
-        logger.debug('Checking distance: {} cm, driving: {}, looking: {}'.format(distance, driving_direction, looking_direction))
-        if driving_direction != looking_direction:
-            logger.debug('Distance sensor not looking in driving direction')
-            return 'Distance sensor not looking in driving direction'
+        logger.debug('Checking distance: {} cm, driving: {}, turning: {}, looking: {}'.format(distance, driving_direction, turning_direction, looking_direction))
         
         if distance < self.get_warning_dist(0, driving_direction):
             logger.error('Object detected too close: distance: {} warning distance {} driving direction'.format(distance, self.get_warning_dist(0, driving_direction), driving_direction))
             self.beep()
             raise VehicleStoppedException('Vehicle is too close to an object, needs to stop right here!')
-        elif distance < self.get_warning_dist(self.ALERT_DISTANCE, driving_direction):
+        elif distance < self.get_warning_dist(self.ALERT_DISTANCE, driving_direction) and driving_direction == DriveDirection.FORWARD.name:
             logger.warning('Object detected within alert distance: {} cm'.format(distance))
             self._sleep_time = 0.1
             self._vehicle.set_speed(10)
@@ -86,6 +86,21 @@ class Monitor:
 
         return 'Distance to nearest object: {} cm'.format(distance)
     
+    def check_color(self, color):
+        """Checks the color sensor and returns the detected color.
+
+        Returns:
+            str: detected color.
+        """
+        logger.debug('Checking color: {}'.format(color))
+        #if color == 'Red':
+            #logger.warning('Red color detected! Stopping vehicle.')
+            #self._vehicle.stop()
+            #self.beep()
+            #raise VehicleStoppedException('Red color detected! Vehicle stopped.')
+            
+        return 'Detected color: {}'.format(color)
+
     def get_warning_dist(self, alert_distance, driving_direction):
         """Returns the warning distance threshold.
 
